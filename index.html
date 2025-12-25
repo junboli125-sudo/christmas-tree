@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>雪花飘落圣诞树</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #000;
+            font-family: monospace;
+            overflow: hidden;
+            padding-top: 20px;
+        }
+        #christmasTree {
+            line-height: 1.2;
+            font-size: 18px;
+            white-space: pre;
+            z-index: 1;
+            position: relative;
+        }
+        .light {
+            animation: flash 1s 0.5s infinite;
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        #snowContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .snowflake {
+            position: absolute;
+            color: #fff;
+            font-size: 12px;
+            user-select: none;
+            animation: snowfall linear infinite;
+        }
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #228B22;
+            color: #fff;
+            cursor: pointer;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="christmasTree"></div>
+    <button onclick="toggleSize()">切换圣诞树大小</button>
+    <div id="snowContainer"></div>
+
+    <script>
+        let layers = 7;
+        const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+        const treeContainer = document.getElementById('christmasTree');
+        const snowContainer = document.getElementById('snowContainer');
+        const snowCount = 50; // 雪花数量，可调整
+
+        // 生成随机颜色
+        function getRandomColor() {
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // 生成圣诞树
+        function generateTree() {
+            let treeHTML = '';
+            // 树冠
+            for (let i = 0; i < layers; i++) {
+                treeHTML += ' '.repeat(layers - i - 1);
+                for (let k = 0; k < 2 * i + 1; k++) {
+                    if (Math.random() > 0.6) {
+                        treeHTML += `<span style="color:${getRandomColor()}" class="light">*</span>`;
+                    } else {
+                        treeHTML += '<span style="color:#fff">*</span>';
+                    }
+                }
+                treeHTML += '\n';
+            }
+            // 树干
+            for (let i = 0; i < 2; i++) {
+                treeHTML += ' '.repeat(layers - 1);
+                treeHTML += '<span style="color:#fff">*</span>\n';
+            }
+            treeContainer.innerHTML = treeHTML;
+        }
+
+        // 切换圣诞树大小
+        function toggleSize() {
+            layers = layers === 7 ? 9 : 7;
+            generateTree();
+        }
+
+        // 生成雪花
+        function createSnowflakes() {
+            // 清空旧雪花
+            snowContainer.innerHTML = '';
+            for (let i = 0; i < snowCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = '❄';
+                // 随机位置和动画时长
+                const left = Math.random() * 100;
+                const duration = 5 + Math.random() * 10;
+                const delay = Math.random() * 5;
+                snowflake.style.left = `${left}vw`;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.animationDelay = `${delay}s`;
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        // 页面加载启动
+        window.onload = () => {
+            generateTree();
+            createSnowflakes();
+            // 定时刷新灯光和雪花
+            setInterval(generateTree, 1000);
+            setInterval(createSnowflakes, 15000);
+        };
+    </script>
+</body>
+</html>
